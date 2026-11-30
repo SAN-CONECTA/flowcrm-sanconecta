@@ -596,7 +596,7 @@ tr:hover td{background:var(--surface2)}
       </div>
       <div class="login-footer">Já tem conta? <a onclick="switchTab('entrar')">Entrar</a></div>
     </div>
-    <div class="login-version">SAN TECNOLOGIA — v3.9.1</div>
+    <div class="login-version">SAN TECNOLOGIA — v3.9.3</div>
   </div>
 </div>
 
@@ -1346,7 +1346,7 @@ tr:hover td{background:var(--surface2)}
           <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px">3 · Oportunidades</div>
           <div class="ajustes-link muted-item">🔽 Funis e etapas <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
           <div class="ajustes-link" onclick="abrirAjuste('origens')">🌐 Origens de leads</div>
-          <div class="ajustes-link muted-item">❌ Motivos de perda <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+          <div class="ajustes-link" onclick="abrirAjuste('motivos')">❌ Motivos de perda</div>
         </div>
 
         <!-- Grupo: Atividades -->
@@ -1370,6 +1370,24 @@ tr:hover td{background:var(--surface2)}
           <div class="ajustes-link muted-item">🔗 Integrações <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
         </div>
 
+      </div>
+
+      <!-- Subpágina: Motivos de perda -->
+      <div id="ajuste-motivos" style="display:none">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <button class="btn btn-ghost" onclick="voltarAjustes()">← Voltar</button>
+          <div>
+            <div style="font-weight:600;font-size:16px">❌ Motivos de perda</div>
+            <div style="font-size:12px;color:var(--muted)">Gerencie os motivos disponíveis quando uma oportunidade não é fechada</div>
+          </div>
+        </div>
+        <div class="card" style="padding:20px">
+          <div style="display:flex;gap:8px;margin-bottom:16px">
+            <input class="input" id="motivo-novo-nome" placeholder="Nome do motivo (ex: Concorrente, Preço...)" style="flex:1">
+            <button class="btn btn-primary" onclick="salvarMotivo()">+ Adicionar</button>
+          </div>
+          <div id="lista-motivos" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
       </div>
 
       <!-- Subpágina: Origens de leads -->
@@ -1710,7 +1728,7 @@ tr:hover td{background:var(--surface2)}
 <!-- FOOTER -->
 <div id="app-footer">
   <span>SAN CONECTA LTDA · Sinop/MT</span>
-  <span class="ver" onclick="abrirChangelog()">v3.9.1</span>
+  <span class="ver" onclick="abrirChangelog()">v3.9.3</span>
   <span>Firebase · GitHub Pages</span>
 </div>
 
@@ -1772,14 +1790,6 @@ tr:hover td{background:var(--surface2)}
       <div class="form-group span-2"><label>Motivo de Perda <span style="color:var(--muted);font-weight:400;font-size:11px">(preencher se Não Fechamento)</span></label>
         <select class="input" id="f-motivo-perda">
           <option value="">—</option>
-          <option value="preco">💸 Preço / Orçamento</option>
-          <option value="concorrente">🏁 Escolheu concorrente</option>
-          <option value="sem_budget">🚫 Sem budget no momento</option>
-          <option value="nao_prioridade">⏸️ Não é prioridade agora</option>
-          <option value="solucao_interna">🔧 Resolveu internamente</option>
-          <option value="contato_perdido">📵 Contato perdido</option>
-          <option value="projeto_cancelado">❌ Projeto cancelado</option>
-          <option value="outro">📌 Outro motivo</option>
         </select>
       </div>
       <div class="form-group span-2"><label>Observações</label><textarea class="input" id="f-obs" placeholder="Detalhes, necessidades, histórico..."></textarea></div>
@@ -1964,7 +1974,7 @@ tr:hover td{background:var(--surface2)}
     <div style="max-height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:20px">
       <div>
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-          <span class="tag tag-purple" style="font-size:12px">v3.9.1</span>
+          <span class="tag tag-purple" style="font-size:12px">v3.9.3</span>
           <span style="font-size:12px;color:var(--muted)">20/11/2026 — Versão atual</span>
         </div>
         <div style="font-size:13px;display:flex;flex-direction:column;gap:6px">
@@ -2372,6 +2382,7 @@ onAuthStateChanged(auth, async user => {
     iniciarListenerFinanceiro();
     carregarSegmentos().catch(() => {});
     carregarOrigens().catch(() => {});
+    carregarMotivos().catch(() => {});
   }
 
   logAudit('login', 'Sessão iniciada: ' + currentUser.email).catch(() => {});
@@ -2653,6 +2664,7 @@ function abrirModalLead(id) {
   editLeadId = id;
   popularSelectSegmentos('');
   popularSelectOrigens('');
+  popularSelectMotivos('');
   document.getElementById('modal-lead-title').textContent = id ? '✏️ Editar Lead' : '＋ Novo Lead';
   if (id) {
     const l = leads.find(x => x.id === id);
@@ -2669,8 +2681,8 @@ function abrirModalLead(id) {
     document.getElementById('f-prob').value    = l.prob    || '';
     popularSelectSegmentos(l.segmento || '');
     popularSelectOrigens(l.origem || '');
+    popularSelectMotivos(l.motivoPerda || '');
     document.getElementById('f-proxima-acao').value = l.proximaAcao || '';
-    document.getElementById('f-motivo-perda').value = l.motivoPerda || '';
     document.getElementById('f-data').value    = l.data    || '';
     document.getElementById('f-hora').value    = l.hora    || '';
     document.getElementById('f-obs').value     = l.obs     || '';
@@ -5647,6 +5659,7 @@ function abrirAjuste(sub) {
   if (el) el.style.display = 'block';
   if (sub === 'segmentos') carregarSegmentos();
   if (sub === 'origens') carregarOrigens();
+  if (sub === 'motivos') carregarMotivos();
 }
 function voltarAjustes() {
   document.querySelectorAll('[id^="ajuste-"]').forEach(el => el.style.display = 'none');
@@ -5776,6 +5789,74 @@ window.salvarOrigem = salvarOrigem;
 window.editarOrigem = editarOrigem;
 window.excluirOrigem = excluirOrigem;
 
+/* ── Motivos de perda ── */
+let motivos = [];
+
+async function carregarMotivos() {
+  const snap = await getDocs(collection(db, 'config_motivos'));
+  motivos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  if (!motivos.length) {
+    const defaults = [
+      'Concorrente','Prazo de Entrega','Preço Produto','Remarketing','Sem Interesse','Sem Retorno'
+    ];
+    await Promise.all(defaults.map(nome => addDoc(collection(db,'config_motivos'), { nome, criadoEm: new Date().toISOString() })));
+    const snap2 = await getDocs(collection(db, 'config_motivos'));
+    motivos = snap2.docs.map(d => ({ id: d.id, ...d.data() }));
+  }
+  motivos.sort((a, b) => (a.nome||'').localeCompare(b.nome||'','pt-BR'));
+  renderMotivos();
+}
+function renderMotivos() {
+  const lista = document.getElementById('lista-motivos');
+  if (!lista) return;
+  if (!motivos.length) {
+    lista.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px">Nenhum motivo cadastrado</div>';
+    return;
+  }
+  lista.innerHTML = motivos.map(m => `
+    <div class="seg-row">
+      <span>${m.nome}</span>
+      <div class="seg-row-actions">
+        <button class="btn btn-ghost" style="padding:4px 8px;font-size:13px" onclick="editarMotivo('${m.id}','${(m.nome||'').replace(/'/g,"\\'")}')">✏️</button>
+        <button class="btn btn-ghost" style="padding:4px 8px;font-size:13px;color:var(--red)" onclick="excluirMotivo('${m.id}')">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+async function salvarMotivo() {
+  const inp = document.getElementById('motivo-novo-nome');
+  const nome = inp.value.trim();
+  if (!nome) return;
+  try {
+    await addDoc(collection(db, 'config_motivos'), { nome, criadoEm: new Date().toISOString() });
+    inp.value = '';
+    logAudit('ajuste','Motivo criado: '+nome).catch(()=>{});
+    await carregarMotivos();
+  } catch(e) { alert('Erro ao salvar: '+e.message); }
+}
+async function editarMotivo(id, nomeAtual) {
+  const novo = prompt('Renomear motivo:', nomeAtual);
+  if (!novo || novo.trim()===nomeAtual) return;
+  await updateDoc(doc(db,'config_motivos',id), { nome: novo.trim() });
+  logAudit('ajuste','Motivo renomeado: '+nomeAtual+' → '+novo.trim()).catch(()=>{});
+  carregarMotivos();
+}
+async function excluirMotivo(id) {
+  const mot = motivos.find(m=>m.id===id);
+  if (!confirm('Excluir motivo "'+( mot?.nome||'')+'"?')) return;
+  await deleteDoc(doc(db,'config_motivos',id));
+  logAudit('ajuste','Motivo excluído: '+(mot?.nome||'')).catch(()=>{});
+  carregarMotivos();
+}
+function popularSelectMotivos(valorAtual) {
+  const sel = document.getElementById('f-motivo-perda');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">—</option>' +
+    motivos.map(m => `<option value="${m.nome}"${m.nome===valorAtual?' selected':''}>${m.nome}</option>`).join('');
+}
+window.salvarMotivo = salvarMotivo;
+window.editarMotivo = editarMotivo;
+window.excluirMotivo = excluirMotivo;
+
 </script>
 <!-- PWA: botão instalar app (oculto - substituído pelo menu) -->
 <div id="pwa-banner" style="display:none" onclick="instalarPWA()">
@@ -5786,7 +5867,7 @@ window.excluirOrigem = excluirOrigem;
 // ── PWA: Service Worker ──
 if ('serviceWorker' in navigator) {
   const swCode = `
-const CACHE = 'san-crm-v3.9.1';
+const CACHE = 'san-crm-v3.9.3';
 const URLS  = ['/flowcrm-sanconecta/'];
 self.addEventListener('install',  e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(URLS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))); self.clients.claim(); });
