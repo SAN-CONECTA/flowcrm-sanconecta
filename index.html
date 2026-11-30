@@ -596,7 +596,7 @@ tr:hover td{background:var(--surface2)}
       </div>
       <div class="login-footer">Já tem conta? <a onclick="switchTab('entrar')">Entrar</a></div>
     </div>
-    <div class="login-version">SAN TECNOLOGIA — v3.9.0</div>
+    <div class="login-version">SAN TECNOLOGIA — v3.9.2</div>
   </div>
 </div>
 
@@ -1710,7 +1710,7 @@ tr:hover td{background:var(--surface2)}
 <!-- FOOTER -->
 <div id="app-footer">
   <span>SAN CONECTA LTDA · Sinop/MT</span>
-  <span class="ver" onclick="abrirChangelog()">v3.9.0</span>
+  <span class="ver" onclick="abrirChangelog()">v3.9.2</span>
   <span>Firebase · GitHub Pages</span>
 </div>
 
@@ -1731,14 +1731,6 @@ tr:hover td{background:var(--surface2)}
       <div class="form-group"><label>Origem do Lead</label>
         <select class="input" id="f-origem">
           <option value="">Selecione...</option>
-          <option value="indicacao">🤝 Indicação</option>
-          <option value="prospecção">📞 Prospecção Ativa</option>
-          <option value="inbound">🌐 Inbound / Site</option>
-          <option value="redes_sociais">📱 Redes Sociais</option>
-          <option value="evento">🎯 Evento / Feira</option>
-          <option value="parceiro">🔗 Parceiro</option>
-          <option value="retorno">🔄 Retorno de Cliente</option>
-          <option value="outro">📌 Outro</option>
         </select>
       </div>
       <div class="form-group"><label>Etapa</label>
@@ -1972,7 +1964,7 @@ tr:hover td{background:var(--surface2)}
     <div style="max-height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:20px">
       <div>
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-          <span class="tag tag-purple" style="font-size:12px">v3.9.0</span>
+          <span class="tag tag-purple" style="font-size:12px">v3.9.2</span>
           <span style="font-size:12px;color:var(--muted)">20/11/2026 — Versão atual</span>
         </div>
         <div style="font-size:13px;display:flex;flex-direction:column;gap:6px">
@@ -2578,7 +2570,8 @@ function criarCard(l) {
   const hoje     = new Date().toISOString().split('T')[0];
   const atrasado = l.data && l.data < hoje;
 
-  const ORIG_ICO = {indicacao:'🤝',prospecção:'📞',inbound:'🌐',redes_sociais:'📱',evento:'🎯',parceiro:'🔗',retorno:'🔄',outro:'📌'};
+  const origObj = origens.find(o => o.nome === l.origem);
+  const origLabel = origObj ? `${origObj.emoji||'🔗'} ${origObj.nome}` : (l.origem ? `📌 ${l.origem}` : '');
   const obsResumo = l.obs ? (l.obs.length > 60 ? l.obs.slice(0,60) + '…' : l.obs) : '';
 
   div.innerHTML = `
@@ -2593,7 +2586,7 @@ function criarCard(l) {
     </div>
     ${(l.resp || l.origem || l.valor) ? `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px;color:var(--muted);margin-bottom:${obsResumo?'5px':'0'}">
       ${l.resp  ? `<span>👤 ${l.resp}</span>` : ''}
-      ${l.origem ? `<span>${ORIG_ICO[l.origem]||'📌'} ${({indicacao:'Indicação',prospecção:'Prospecção',inbound:'Inbound',redes_sociais:'Redes Sociais',evento:'Evento',parceiro:'Parceiro',retorno:'Retorno',outro:'Outro'})[l.origem]||l.origem}</span>` : ''}
+      ${origLabel ? `<span>${origLabel}</span>` : ''}
       ${l.valor  ? `<span style="color:var(--green);font-weight:600">R$ ${fmtValor(l.valor)}</span>` : ''}
     </div>` : ''}
     ${obsResumo ? `<div style="font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:5px;margin-top:2px;line-height:1.4">${obsResumo}</div>` : ''}`;
@@ -2644,10 +2637,22 @@ function popularSelectSegmentos(valorAtual) {
   sel.innerHTML = '<option value="">Selecione...</option>' +
     segmentos.map(s => `<option value="${s.nome}"${s.nome===valorAtual?' selected':''}>${s.nome}</option>`).join('');
 }
+function popularSelectOrigens(valorAtual) {
+  const sel = document.getElementById('f-origem');
+  if (!sel) return;
+  if (origens.length) {
+    sel.innerHTML = '<option value="">Selecione...</option>' +
+      origens.map(o => `<option value="${o.nome}"${o.nome===valorAtual?' selected':''}>${o.emoji||'🔗'} ${o.nome}</option>`).join('');
+  } else {
+    // fallback se origens ainda não carregaram
+    sel.innerHTML = '<option value="">Selecione...</option>';
+  }
+}
 
 function abrirModalLead(id) {
   editLeadId = id;
   popularSelectSegmentos('');
+  popularSelectOrigens('');
   document.getElementById('modal-lead-title').textContent = id ? '✏️ Editar Lead' : '＋ Novo Lead';
   if (id) {
     const l = leads.find(x => x.id === id);
@@ -2660,10 +2665,10 @@ function abrirModalLead(id) {
     document.getElementById('f-valor').value   = l.valor   ? fmtValor(l.valor) : '';
     document.getElementById('f-valor-proposta').value = l.valorProposta ? fmtValor(l.valorProposta) : '';
     document.getElementById('f-cnpj').value    = l.cnpj    || '';
-    document.getElementById('f-origem').value  = l.origem  || '';
     document.getElementById('f-recorrente').value = l.recorrente || 'pontual';
     document.getElementById('f-prob').value    = l.prob    || '';
     popularSelectSegmentos(l.segmento || '');
+    popularSelectOrigens(l.origem || '');
     document.getElementById('f-proxima-acao').value = l.proximaAcao || '';
     document.getElementById('f-motivo-perda').value = l.motivoPerda || '';
     document.getElementById('f-data').value    = l.data    || '';
@@ -5703,6 +5708,22 @@ let origens = [];
 async function carregarOrigens() {
   const snap = await getDocs(collection(db, 'config_origens'));
   origens = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  // Seed padrão na primeira vez
+  if (!origens.length) {
+    const defaults = [
+      { nome: 'Indicação',          emoji: '🤝' },
+      { nome: 'Prospecção Ativa',   emoji: '📞' },
+      { nome: 'Inbound / Site',     emoji: '🌐' },
+      { nome: 'Redes Sociais',      emoji: '📱' },
+      { nome: 'Evento / Feira',     emoji: '🎯' },
+      { nome: 'Parceiro',           emoji: '🔗' },
+      { nome: 'Retorno de Cliente', emoji: '🔄' },
+      { nome: 'Outro',              emoji: '📌' },
+    ];
+    await Promise.all(defaults.map(d => addDoc(collection(db,'config_origens'), { ...d, criadoEm: new Date().toISOString() })));
+    const snap2 = await getDocs(collection(db, 'config_origens'));
+    origens = snap2.docs.map(d => ({ id: d.id, ...d.data() }));
+  }
   origens.sort((a, b) => (a.nome||'').localeCompare(b.nome||'','pt-BR'));
   renderOrigens();
 }
@@ -5765,7 +5786,7 @@ window.excluirOrigem = excluirOrigem;
 // ── PWA: Service Worker ──
 if ('serviceWorker' in navigator) {
   const swCode = `
-const CACHE = 'san-crm-v3.9.0';
+const CACHE = 'san-crm-v3.9.2';
 const URLS  = ['/flowcrm-sanconecta/'];
 self.addEventListener('install',  e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(URLS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))); self.clients.claim(); });
