@@ -98,6 +98,10 @@ a{text-decoration:none;color:inherit}
 .ajustes-link.muted-item:hover{background:none}
 .seg-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:8px;background:var(--surface2);font-size:14px}
 .seg-row-actions{display:flex;gap:6px}
+.tativ-row{border-bottom:1px solid var(--border);transition:background .15s}
+.tativ-row:last-child{border-bottom:none}
+.tativ-row:hover{background:var(--surface2)}
+.tativ-row td{padding:12px 14px;font-size:14px;vertical-align:middle}
 .text-muted{color:var(--muted)}.text-sm{font-size:12px}.text-xs{font-size:11px}
 .font-semibold{font-weight:600}.font-bold{font-weight:700}
 .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -596,7 +600,7 @@ tr:hover td{background:var(--surface2)}
       </div>
       <div class="login-footer">Já tem conta? <a onclick="switchTab('entrar')">Entrar</a></div>
     </div>
-    <div class="login-version">SAN TECNOLOGIA — v3.9.3</div>
+    <div class="login-version">SAN TECNOLOGIA — v3.9.5</div>
   </div>
 </div>
 
@@ -1510,7 +1514,7 @@ tr:hover td{background:var(--surface2)}
         <!-- Grupo: Atividades -->
         <div class="card" style="padding:16px">
           <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px">4 · Atividades</div>
-          <div class="ajustes-link muted-item">📌 Tipos de atividades <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+          <div class="ajustes-link" onclick="abrirAjuste('tiposativ')">📌 Tipos de atividades</div>
           <div class="ajustes-link muted-item">📄 Templates de proposta <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
         </div>
 
@@ -1528,6 +1532,49 @@ tr:hover td{background:var(--surface2)}
           <div class="ajustes-link muted-item">🔗 Integrações <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
         </div>
 
+      </div>
+
+      <!-- Subpágina: Tipos de atividades -->
+      <div id="ajuste-tiposativ" style="display:none">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <button class="btn btn-ghost" onclick="voltarAjustes()">← Voltar</button>
+          <div>
+            <div style="font-weight:600;font-size:16px">📌 Tipos de atividades</div>
+            <div style="font-size:12px;color:var(--muted)">Gerencie os tipos disponíveis ao registrar atividades</div>
+          </div>
+        </div>
+        <!-- Formulário de adição -->
+        <div class="card" style="padding:16px;margin-bottom:12px">
+          <div style="display:flex;gap:8px;align-items:flex-end">
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <label style="font-size:11px;color:var(--muted)">Ícone</label>
+              <input class="input" id="tativ-emoji" placeholder="⚙️" style="width:60px;text-align:center;font-size:20px">
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;flex:1">
+              <label style="font-size:11px;color:var(--muted)">Nome</label>
+              <input class="input" id="tativ-nome" placeholder="Ex: Abordagem inicial">
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;flex:2">
+              <label style="font-size:11px;color:var(--muted)">Descrição</label>
+              <input class="input" id="tativ-desc" placeholder="Ex: Uso na abordagem com interação com o decisor.">
+            </div>
+            <button class="btn btn-primary" style="white-space:nowrap" onclick="salvarTipoAtiv()">+ Adicionar</button>
+          </div>
+        </div>
+        <!-- Tabela -->
+        <div class="card" style="padding:0;overflow:hidden">
+          <table style="width:100%;border-collapse:collapse">
+            <thead>
+              <tr style="background:var(--surface2)">
+                <th style="padding:10px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);width:60px">Ícone</th>
+                <th style="padding:10px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">Nome</th>
+                <th style="padding:10px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">Descrição</th>
+                <th style="padding:10px 14px;width:80px"></th>
+              </tr>
+            </thead>
+            <tbody id="lista-tiposativ"></tbody>
+          </table>
+        </div>
       </div>
 
       <!-- Subpágina: Motivos de perda -->
@@ -1886,7 +1933,7 @@ tr:hover td{background:var(--surface2)}
 <!-- FOOTER -->
 <div id="app-footer">
   <span>SAN CONECTA LTDA · Sinop/MT</span>
-  <span class="ver" onclick="abrirChangelog()">v3.9.3</span>
+  <span class="ver" onclick="abrirChangelog()">v3.9.5</span>
   <span>Firebase · GitHub Pages</span>
 </div>
 
@@ -2132,7 +2179,7 @@ tr:hover td{background:var(--surface2)}
     <div style="max-height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:20px">
       <div>
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-          <span class="tag tag-purple" style="font-size:12px">v3.9.3</span>
+          <span class="tag tag-purple" style="font-size:12px">v3.9.5</span>
           <span style="font-size:12px;color:var(--muted)">20/11/2026 — Versão atual</span>
         </div>
         <div style="font-size:13px;display:flex;flex-direction:column;gap:6px">
@@ -2541,6 +2588,7 @@ onAuthStateChanged(auth, async user => {
     carregarSegmentos().catch(() => {});
     carregarOrigens().catch(() => {});
     carregarMotivos().catch(() => {});
+    carregarTiposAtiv().catch(() => {});
   }
 
   logAudit('login', 'Sessão iniciada: ' + currentUser.email).catch(() => {});
@@ -5912,6 +5960,7 @@ function abrirAjuste(sub) {
   if (sub === 'segmentos') carregarSegmentos();
   if (sub === 'origens') carregarOrigens();
   if (sub === 'motivos') carregarMotivos();
+  if (sub === 'tiposativ') carregarTiposAtiv();
 }
 function voltarAjustes() {
   document.querySelectorAll('[id^="ajuste-"]').forEach(el => el.style.display = 'none');
@@ -6112,6 +6161,83 @@ window.salvarMotivo = salvarMotivo;
 window.editarMotivo = editarMotivo;
 window.excluirMotivo = excluirMotivo;
 
+/* ── Tipos de atividades ── */
+let tiposAtiv = [];
+
+async function carregarTiposAtiv() {
+  const snap = await getDocs(collection(db, 'config_tipos_ativ'));
+  tiposAtiv = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  if (!tiposAtiv.length) {
+    const defaults = [
+      { emoji: '⚙️', nome: 'Abordagem inicial',      desc: 'Uso na abordagem com interação com o decisor.' },
+      { emoji: '🎯', nome: 'Acompanhamento',          desc: 'Uso no acompanhamento das oportunidades qualificadas.' },
+      { emoji: '⚙️', nome: 'Atividades operacionais', desc: 'Uso para registro de interações operacionais da venda.' },
+      { emoji: '🤝', nome: 'Network',                 desc: 'Uso nas interações referente as parcerias.' },
+      { emoji: '🤝', nome: 'Pós-Vendas',              desc: 'Uso para acompanhamento nas execuções de projetos.' },
+      { emoji: '🎯', nome: 'Prospecção inicial',      desc: 'Uso na interação de primeiro contato sem conversa com o decisor.' },
+    ];
+    await Promise.all(defaults.map(d => addDoc(collection(db,'config_tipos_ativ'), { ...d, criadoEm: new Date().toISOString() })));
+    const snap2 = await getDocs(collection(db, 'config_tipos_ativ'));
+    tiposAtiv = snap2.docs.map(d => ({ id: d.id, ...d.data() }));
+  }
+  tiposAtiv.sort((a, b) => (a.nome||'').localeCompare(b.nome||'','pt-BR'));
+  renderTiposAtiv();
+}
+function renderTiposAtiv() {
+  const tbody = document.getElementById('lista-tiposativ');
+  if (!tbody) return;
+  if (!tiposAtiv.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="padding:20px;text-align:center;color:var(--muted);font-size:13px">Nenhum tipo cadastrado</td></tr>';
+    return;
+  }
+  tbody.innerHTML = tiposAtiv.map(t => `
+    <tr class="tativ-row">
+      <td style="text-align:center;font-size:20px">${t.emoji||'📌'}</td>
+      <td style="font-weight:500">${t.nome}</td>
+      <td style="color:var(--muted)">${t.desc||''}</td>
+      <td>
+        <div style="display:flex;gap:4px;justify-content:flex-end">
+          <button class="btn btn-ghost" style="padding:4px 8px;font-size:13px" onclick="editarTipoAtiv('${t.id}','${(t.nome||'').replace(/'/g,"\\'")}','${(t.desc||'').replace(/'/g,"\\'").replace(/"/g,'&quot;')}','${(t.emoji||'').replace(/'/g,"\\'")}')">✏️</button>
+          <button class="btn btn-ghost" style="padding:4px 8px;font-size:13px;color:var(--red)" onclick="excluirTipoAtiv('${t.id}')">🗑️</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+async function salvarTipoAtiv() {
+  const nome  = document.getElementById('tativ-nome').value.trim();
+  const desc  = document.getElementById('tativ-desc').value.trim();
+  const emoji = document.getElementById('tativ-emoji').value.trim() || '📌';
+  if (!nome) return;
+  try {
+    await addDoc(collection(db,'config_tipos_ativ'), { nome, desc, emoji, criadoEm: new Date().toISOString() });
+    document.getElementById('tativ-nome').value = '';
+    document.getElementById('tativ-desc').value = '';
+    document.getElementById('tativ-emoji').value = '';
+    logAudit('ajuste','Tipo atividade criado: '+nome).catch(()=>{});
+    await carregarTiposAtiv();
+  } catch(e) { alert('Erro ao salvar: '+e.message); }
+}
+async function editarTipoAtiv(id, nomeAtual, descAtual, emojiAtual) {
+  const novoNome = prompt('Nome:', nomeAtual);
+  if (!novoNome) return;
+  const novaDesc  = prompt('Descrição:', descAtual);
+  if (novaDesc === null) return;
+  const novoEmoji = prompt('Ícone (emoji):', emojiAtual||'📌') || emojiAtual || '📌';
+  await updateDoc(doc(db,'config_tipos_ativ',id), { nome: novoNome.trim(), desc: novaDesc.trim(), emoji: novoEmoji.trim() });
+  logAudit('ajuste','Tipo atividade editado: '+novoNome.trim()).catch(()=>{});
+  carregarTiposAtiv();
+}
+async function excluirTipoAtiv(id) {
+  const t = tiposAtiv.find(x=>x.id===id);
+  if (!confirm('Excluir tipo "'+( t?.nome||'')+'"?')) return;
+  await deleteDoc(doc(db,'config_tipos_ativ',id));
+  logAudit('ajuste','Tipo atividade excluído: '+(t?.nome||'')).catch(()=>{});
+  carregarTiposAtiv();
+}
+window.salvarTipoAtiv  = salvarTipoAtiv;
+window.editarTipoAtiv  = editarTipoAtiv;
+window.excluirTipoAtiv = excluirTipoAtiv;
+
 </script>
 <!-- PWA: botão instalar app (oculto - substituído pelo menu) -->
 <div id="pwa-banner" style="display:none" onclick="instalarPWA()">
@@ -6122,7 +6248,7 @@ window.excluirMotivo = excluirMotivo;
 // ── PWA: Service Worker ──
 if ('serviceWorker' in navigator) {
   const swCode = `
-const CACHE = 'san-crm-v3.9.3';
+const CACHE = 'san-crm-v3.9.5';
 const URLS  = ['/flowcrm-sanconecta/'];
 self.addEventListener('install',  e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(URLS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))); self.clients.claim(); });
