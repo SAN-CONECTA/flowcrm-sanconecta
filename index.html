@@ -5664,10 +5664,14 @@ async function salvarSegmento() {
   const inp = document.getElementById('seg-novo-nome');
   const nome = inp.value.trim();
   if (!nome) return;
-  await addDoc(collection(db, 'config_segmentos'), { nome, criadoEm: new Date().toISOString() });
-  inp.value = '';
-  logAudit('ajuste', 'Segmento criado: ' + nome).catch(() => {});
-  carregarSegmentos();
+  try {
+    await addDoc(collection(db, 'config_segmentos'), { nome, criadoEm: new Date().toISOString() });
+    inp.value = '';
+    logAudit('ajuste', 'Segmento criado: ' + nome).catch(() => {});
+    await carregarSegmentos();
+  } catch(e) {
+    alert('Erro ao salvar: ' + e.message);
+  }
 }
 
 async function editarSegmento(id, nomeAtual) {
