@@ -1753,7 +1753,9 @@ tr:hover td{background:var(--surface2)}
       </div>
       <div class="form-group"><label>Data do Próximo Contato</label><input class="input" id="f-data" type="date"></div>
       <div class="form-group"><label>Hora</label><input class="input" id="f-hora" type="time"></div>
-      <div class="form-group"><label>Segmento</label><input class="input" id="f-segmento" placeholder="Ex: Saúde, Educação, Varejo..."></div>
+      <div class="form-group"><label>Segmento</label>
+        <select class="input" id="f-segmento"><option value="">Selecione...</option></select>
+      </div>
       <div class="form-group span-2"><label>Próxima Ação</label><input class="input" id="f-proxima-acao" placeholder="Ex: Enviar proposta, Agendar reunião técnica..."></div>
       <div class="form-group span-2"><label>Motivo de Perda <span style="color:var(--muted);font-weight:400;font-size:11px">(preencher se Não Fechamento)</span></label>
         <select class="input" id="f-motivo-perda">
@@ -2356,6 +2358,7 @@ onAuthStateChanged(auth, async user => {
     iniciarListenerContratos();
     iniciarListenerParceiros();
     iniciarListenerFinanceiro();
+    carregarSegmentos().catch(() => {});
   }
 
   logAudit('login', 'Sessão iniciada: ' + currentUser.email).catch(() => {});
@@ -2614,8 +2617,16 @@ window.onDrop      = onDrop;
 /* ══════════════════════════════════════════
    MODAL LEAD (CRIAR / EDITAR)
 ══════════════════════════════════════════ */
+function popularSelectSegmentos(valorAtual) {
+  const sel = document.getElementById('f-segmento');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">Selecione...</option>' +
+    segmentos.map(s => `<option value="${s.nome}"${s.nome===valorAtual?' selected':''}>${s.nome}</option>`).join('');
+}
+
 function abrirModalLead(id) {
   editLeadId = id;
+  popularSelectSegmentos('');
   document.getElementById('modal-lead-title').textContent = id ? '✏️ Editar Lead' : '＋ Novo Lead';
   if (id) {
     const l = leads.find(x => x.id === id);
@@ -2631,7 +2642,7 @@ function abrirModalLead(id) {
     document.getElementById('f-origem').value  = l.origem  || '';
     document.getElementById('f-recorrente').value = l.recorrente || 'pontual';
     document.getElementById('f-prob').value    = l.prob    || '';
-    document.getElementById('f-segmento').value     = l.segmento    || '';
+    popularSelectSegmentos(l.segmento || '');
     document.getElementById('f-proxima-acao').value = l.proximaAcao || '';
     document.getElementById('f-motivo-perda').value = l.motivoPerda || '';
     document.getElementById('f-data').value    = l.data    || '';
