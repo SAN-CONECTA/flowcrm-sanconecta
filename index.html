@@ -596,7 +596,7 @@ tr:hover td{background:var(--surface2)}
       </div>
       <div class="login-footer">Já tem conta? <a onclick="switchTab('entrar')">Entrar</a></div>
     </div>
-    <div class="login-version">SAN TECNOLOGIA — v3.9.0</div>
+    <div class="login-version">SAN TECNOLOGIA — v3.9.1</div>
   </div>
 </div>
 
@@ -1345,7 +1345,7 @@ tr:hover td{background:var(--surface2)}
         <div class="card" style="padding:16px">
           <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px">3 · Oportunidades</div>
           <div class="ajustes-link muted-item">🔽 Funis e etapas <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
-          <div class="ajustes-link muted-item">🌐 Origens de leads <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+          <div class="ajustes-link" onclick="abrirAjuste('origens')">🌐 Origens de leads</div>
           <div class="ajustes-link muted-item">❌ Motivos de perda <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
         </div>
 
@@ -1370,6 +1370,26 @@ tr:hover td{background:var(--surface2)}
           <div class="ajustes-link muted-item">🔗 Integrações <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
         </div>
 
+      </div>
+
+      <!-- Subpágina: Origens de leads -->
+      <div id="ajuste-origens" style="display:none">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <button class="btn btn-ghost" onclick="voltarAjustes()">← Voltar</button>
+          <div>
+            <div style="font-weight:600;font-size:16px">🌐 Origens de leads</div>
+            <div style="font-size:12px;color:var(--muted)">Gerencie as origens disponíveis no cadastro de leads</div>
+          </div>
+        </div>
+        <div class="card" style="padding:20px">
+          <div style="display:flex;gap:8px;margin-bottom:16px">
+            <input class="input" id="orig-novo-nome" placeholder="Nome da origem (ex: WhatsApp, Google Ads...)" style="flex:1">
+            <input class="input" id="orig-novo-emoji" placeholder="🔗" style="width:60px;text-align:center">
+            <button class="btn btn-primary" onclick="salvarOrigem()">+ Adicionar</button>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:12px">Dica: coloque um emoji no campo ao lado para personalizar o ícone da origem</div>
+          <div id="lista-origens" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
       </div>
 
       <!-- Subpágina: Segmentos de negócio -->
@@ -1690,7 +1710,7 @@ tr:hover td{background:var(--surface2)}
 <!-- FOOTER -->
 <div id="app-footer">
   <span>SAN CONECTA LTDA · Sinop/MT</span>
-  <span class="ver" onclick="abrirChangelog()">v3.9.0</span>
+  <span class="ver" onclick="abrirChangelog()">v3.9.1</span>
   <span>Firebase · GitHub Pages</span>
 </div>
 
@@ -1952,7 +1972,7 @@ tr:hover td{background:var(--surface2)}
     <div style="max-height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:20px">
       <div>
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-          <span class="tag tag-purple" style="font-size:12px">v3.9.0</span>
+          <span class="tag tag-purple" style="font-size:12px">v3.9.1</span>
           <span style="font-size:12px;color:var(--muted)">20/11/2026 — Versão atual</span>
         </div>
         <div style="font-size:13px;display:flex;flex-direction:column;gap:6px">
@@ -2359,6 +2379,7 @@ onAuthStateChanged(auth, async user => {
     iniciarListenerParceiros();
     iniciarListenerFinanceiro();
     carregarSegmentos().catch(() => {});
+    carregarOrigens().catch(() => {});
   }
 
   logAudit('login', 'Sessão iniciada: ' + currentUser.email).catch(() => {});
@@ -5620,6 +5641,7 @@ function abrirAjuste(sub) {
   const el = document.getElementById('ajuste-' + sub);
   if (el) el.style.display = 'block';
   if (sub === 'segmentos') carregarSegmentos();
+  if (sub === 'origens') carregarOrigens();
 }
 function voltarAjustes() {
   document.querySelectorAll('[id^="ajuste-"]').forEach(el => el.style.display = 'none');
@@ -5675,6 +5697,64 @@ window.salvarSegmento = salvarSegmento;
 window.editarSegmento = editarSegmento;
 window.excluirSegmento = excluirSegmento;
 
+/* ── Origens de leads ── */
+let origens = [];
+
+async function carregarOrigens() {
+  const snap = await getDocs(collection(db, 'config_origens'));
+  origens = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  origens.sort((a, b) => (a.nome||'').localeCompare(b.nome||'','pt-BR'));
+  renderOrigens();
+}
+function renderOrigens() {
+  const lista = document.getElementById('lista-origens');
+  if (!lista) return;
+  if (!origens.length) {
+    lista.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px">Nenhuma origem cadastrada</div>';
+    return;
+  }
+  lista.innerHTML = origens.map(o => `
+    <div class="seg-row">
+      <span>${o.emoji||'🔗'} ${o.nome}</span>
+      <div class="seg-row-actions">
+        <button class="btn btn-ghost" style="padding:4px 8px;font-size:13px" onclick="editarOrigem('${o.id}','${(o.nome||'').replace(/'/g,"\\'")}','${(o.emoji||'').replace(/'/g,"\\'")}')">✏️</button>
+        <button class="btn btn-ghost" style="padding:4px 8px;font-size:13px;color:var(--red)" onclick="excluirOrigem('${o.id}')">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+async function salvarOrigem() {
+  const inpNome = document.getElementById('orig-novo-nome');
+  const inpEmoji = document.getElementById('orig-novo-emoji');
+  const nome = inpNome.value.trim();
+  const emoji = inpEmoji.value.trim() || '🔗';
+  if (!nome) return;
+  try {
+    await addDoc(collection(db, 'config_origens'), { nome, emoji, criadoEm: new Date().toISOString() });
+    inpNome.value = '';
+    inpEmoji.value = '';
+    logAudit('ajuste','Origem criada: '+nome).catch(()=>{});
+    await carregarOrigens();
+  } catch(e) { alert('Erro ao salvar: '+e.message); }
+}
+async function editarOrigem(id, nomeAtual, emojiAtual) {
+  const novoNome = prompt('Renomear origem:', nomeAtual);
+  if (!novoNome || novoNome.trim()===nomeAtual) return;
+  const novoEmoji = prompt('Emoji da origem:', emojiAtual||'🔗') || emojiAtual || '🔗';
+  await updateDoc(doc(db,'config_origens',id), { nome: novoNome.trim(), emoji: novoEmoji.trim() });
+  logAudit('ajuste','Origem renomeada: '+nomeAtual+' → '+novoNome.trim()).catch(()=>{});
+  carregarOrigens();
+}
+async function excluirOrigem(id) {
+  const orig = origens.find(o=>o.id===id);
+  if (!confirm('Excluir origem "'+( orig?.nome||'')+'"?')) return;
+  await deleteDoc(doc(db,'config_origens',id));
+  logAudit('ajuste','Origem excluída: '+(orig?.nome||'')).catch(()=>{});
+  carregarOrigens();
+}
+window.salvarOrigem = salvarOrigem;
+window.editarOrigem = editarOrigem;
+window.excluirOrigem = excluirOrigem;
+
 </script>
 <!-- PWA: botão instalar app (oculto - substituído pelo menu) -->
 <div id="pwa-banner" style="display:none" onclick="instalarPWA()">
@@ -5685,7 +5765,7 @@ window.excluirSegmento = excluirSegmento;
 // ── PWA: Service Worker ──
 if ('serviceWorker' in navigator) {
   const swCode = `
-const CACHE = 'san-crm-v3.9.0';
+const CACHE = 'san-crm-v3.9.1';
 const URLS  = ['/flowcrm-sanconecta/'];
 self.addEventListener('install',  e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(URLS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))); self.clients.claim(); });
