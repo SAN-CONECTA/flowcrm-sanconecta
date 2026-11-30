@@ -600,7 +600,7 @@ tr:hover td{background:var(--surface2)}
       </div>
       <div class="login-footer">Já tem conta? <a onclick="switchTab('entrar')">Entrar</a></div>
     </div>
-    <div class="login-version">SAN TECNOLOGIA — v3.9.4</div>
+    <div class="login-version">SAN TECNOLOGIA — v3.9.6</div>
   </div>
 </div>
 
@@ -1528,10 +1528,40 @@ tr:hover td{background:var(--surface2)}
         <!-- Grupo: Ferramentas -->
         <div class="card" style="padding:16px">
           <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px">6 · Ferramentas</div>
-          <div class="ajustes-link muted-item">⚡ Ações automáticas <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+          <div class="ajustes-link" onclick="abrirAjuste('acoesauto')">⚡ Ações automáticas</div>
           <div class="ajustes-link muted-item">🔗 Integrações <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
         </div>
 
+      </div>
+
+      <!-- Subpágina: Ações automáticas -->
+      <div id="ajuste-acoesauto" style="display:none">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <button class="btn btn-ghost" onclick="voltarAjustes()">← Voltar</button>
+          <div>
+            <div style="font-weight:600;font-size:16px">⚡ Ações automáticas</div>
+            <div style="font-size:12px;color:var(--muted)">Gerencie as ações que podem ser acionadas automaticamente no CRM</div>
+          </div>
+        </div>
+        <!-- Formulário -->
+        <div class="card" style="padding:16px;margin-bottom:12px">
+          <div style="display:flex;gap:8px">
+            <input class="input" id="acaoauto-nome" placeholder="Nome da ação (ex: Alerta, Ganho Qualificada...)" style="flex:1">
+            <button class="btn btn-primary" style="white-space:nowrap" onclick="salvarAcaoAuto()">+ Adicionar</button>
+          </div>
+        </div>
+        <!-- Tabela -->
+        <div class="card" style="padding:0;overflow:hidden">
+          <table style="width:100%;border-collapse:collapse">
+            <thead>
+              <tr style="background:var(--surface2)">
+                <th style="padding:10px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">Nome da Ação</th>
+                <th style="padding:10px 14px;width:80px"></th>
+              </tr>
+            </thead>
+            <tbody id="lista-acoesauto"></tbody>
+          </table>
+        </div>
       </div>
 
       <!-- Subpágina: Tipos de atividades -->
@@ -1933,7 +1963,7 @@ tr:hover td{background:var(--surface2)}
 <!-- FOOTER -->
 <div id="app-footer">
   <span>SAN CONECTA LTDA · Sinop/MT</span>
-  <span class="ver" onclick="abrirChangelog()">v3.9.4</span>
+  <span class="ver" onclick="abrirChangelog()">v3.9.6</span>
   <span>Firebase · GitHub Pages</span>
 </div>
 
@@ -2179,7 +2209,7 @@ tr:hover td{background:var(--surface2)}
     <div style="max-height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:20px">
       <div>
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-          <span class="tag tag-purple" style="font-size:12px">v3.9.4</span>
+          <span class="tag tag-purple" style="font-size:12px">v3.9.6</span>
           <span style="font-size:12px;color:var(--muted)">20/11/2026 — Versão atual</span>
         </div>
         <div style="font-size:13px;display:flex;flex-direction:column;gap:6px">
@@ -2589,6 +2619,7 @@ onAuthStateChanged(auth, async user => {
     carregarOrigens().catch(() => {});
     carregarMotivos().catch(() => {});
     carregarTiposAtiv().catch(() => {});
+    carregarAcoesAuto().catch(() => {});
   }
 
   logAudit('login', 'Sessão iniciada: ' + currentUser.email).catch(() => {});
@@ -5961,6 +5992,7 @@ function abrirAjuste(sub) {
   if (sub === 'origens') carregarOrigens();
   if (sub === 'motivos') carregarMotivos();
   if (sub === 'tiposativ') carregarTiposAtiv();
+  if (sub === 'acoesauto') carregarAcoesAuto();
 }
 function voltarAjustes() {
   document.querySelectorAll('[id^="ajuste-"]').forEach(el => el.style.display = 'none');
@@ -6238,6 +6270,68 @@ window.salvarTipoAtiv  = salvarTipoAtiv;
 window.editarTipoAtiv  = editarTipoAtiv;
 window.excluirTipoAtiv = excluirTipoAtiv;
 
+/* ── Ações automáticas ── */
+let acoesAuto = [];
+
+async function carregarAcoesAuto() {
+  const snap = await getDocs(collection(db, 'config_acoes_auto'));
+  acoesAuto = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  if (!acoesAuto.length) {
+    const defaults = ['Alerta', 'Ganho Qualificada', 'Duplicar Oportunidade'];
+    await Promise.all(defaults.map(nome => addDoc(collection(db,'config_acoes_auto'), { nome, criadoEm: new Date().toISOString() })));
+    const snap2 = await getDocs(collection(db, 'config_acoes_auto'));
+    acoesAuto = snap2.docs.map(d => ({ id: d.id, ...d.data() }));
+  }
+  acoesAuto.sort((a, b) => (a.nome||'').localeCompare(b.nome||'','pt-BR'));
+  renderAcoesAuto();
+}
+function renderAcoesAuto() {
+  const tbody = document.getElementById('lista-acoesauto');
+  if (!tbody) return;
+  if (!acoesAuto.length) {
+    tbody.innerHTML = '<tr><td style="padding:20px;text-align:center;color:var(--muted);font-size:13px">Nenhuma ação cadastrada</td></tr>';
+    return;
+  }
+  tbody.innerHTML = acoesAuto.map(a => `
+    <tr class="tativ-row">
+      <td style="font-weight:500;color:var(--accent)">${a.nome}</td>
+      <td>
+        <div style="display:flex;gap:4px;justify-content:flex-end">
+          <button class="btn btn-ghost" style="padding:4px 8px;font-size:13px" onclick="editarAcaoAuto('${a.id}','${(a.nome||'').replace(/'/g,"\\'")}')">✏️</button>
+          <button class="btn btn-ghost" style="padding:4px 8px;font-size:13px;color:var(--red)" onclick="excluirAcaoAuto('${a.id}')">🗑️</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+async function salvarAcaoAuto() {
+  const inp = document.getElementById('acaoauto-nome');
+  const nome = inp.value.trim();
+  if (!nome) return;
+  try {
+    await addDoc(collection(db,'config_acoes_auto'), { nome, criadoEm: new Date().toISOString() });
+    inp.value = '';
+    logAudit('ajuste','Ação automática criada: '+nome).catch(()=>{});
+    await carregarAcoesAuto();
+  } catch(e) { alert('Erro ao salvar: '+e.message); }
+}
+async function editarAcaoAuto(id, nomeAtual) {
+  const novo = prompt('Renomear ação:', nomeAtual);
+  if (!novo || novo.trim()===nomeAtual) return;
+  await updateDoc(doc(db,'config_acoes_auto',id), { nome: novo.trim() });
+  logAudit('ajuste','Ação automática renomeada: '+nomeAtual+' → '+novo.trim()).catch(()=>{});
+  carregarAcoesAuto();
+}
+async function excluirAcaoAuto(id) {
+  const a = acoesAuto.find(x=>x.id===id);
+  if (!confirm('Excluir ação "'+( a?.nome||'')+'"?')) return;
+  await deleteDoc(doc(db,'config_acoes_auto',id));
+  logAudit('ajuste','Ação automática excluída: '+(a?.nome||'')).catch(()=>{});
+  carregarAcoesAuto();
+}
+window.salvarAcaoAuto  = salvarAcaoAuto;
+window.editarAcaoAuto  = editarAcaoAuto;
+window.excluirAcaoAuto = excluirAcaoAuto;
+
 </script>
 <!-- PWA: botão instalar app (oculto - substituído pelo menu) -->
 <div id="pwa-banner" style="display:none" onclick="instalarPWA()">
@@ -6248,7 +6342,7 @@ window.excluirTipoAtiv = excluirTipoAtiv;
 // ── PWA: Service Worker ──
 if ('serviceWorker' in navigator) {
   const swCode = `
-const CACHE = 'san-crm-v3.9.4';
+const CACHE = 'san-crm-v3.9.6';
 const URLS  = ['/flowcrm-sanconecta/'];
 self.addEventListener('install',  e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(URLS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))); self.clients.claim(); });
