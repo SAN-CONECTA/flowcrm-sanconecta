@@ -596,7 +596,7 @@ tr:hover td{background:var(--surface2)}
       </div>
       <div class="login-footer">Já tem conta? <a onclick="switchTab('entrar')">Entrar</a></div>
     </div>
-    <div class="login-version">SAN TECNOLOGIA — v3.9.2</div>
+    <div class="login-version">SAN TECNOLOGIA — v3.9.4</div>
   </div>
 </div>
 
@@ -728,8 +728,166 @@ tr:hover td{background:var(--surface2)}
       <div class="page-header">
         <div><div class="page-title">Pipeline</div><div class="page-sub">Arraste os cards entre as colunas</div></div>
         <button class="btn btn-ghost" id="btn-modo-selecao" onclick="toggleModoSelecao()" style="gap:6px">☑️ Selecionar</button>
+        <button class="btn btn-ghost" id="btn-filtros-pipeline" onclick="toggleFiltrosPipeline()" style="gap:6px">🔍 Filtros</button>
               <button class="btn btn-ghost" onclick="abrirModalImportar()" style="gap:6px">📥 Importar Planilha</button>
               <button class="btn btn-ghost" onclick="abrirHistoricoImportacoes()" title="Desfazer importação anterior" style="gap:6px;padding:0 10px">↩️</button>
+      </div>
+
+      <!-- Painel Filtros Avançados Pipeline -->
+      <div id="painel-filtros-pipeline" style="display:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+          <div style="font-weight:600;font-size:15px">🔍 Filtros Avançados</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost" style="font-size:12px" onclick="limparFiltrosPipeline()">Limpar tudo</button>
+            <button class="btn btn-ghost" style="font-size:12px" onclick="toggleFiltrosPipeline()">✕ Fechar</button>
+          </div>
+        </div>
+
+        <!-- Status -->
+        <div style="margin-bottom:18px">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:10px">Status</div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px">
+              <input type="checkbox" id="fp-status-aberta" checked onchange="aplicarFiltrosPipeline()"> Aberta
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px">
+              <input type="checkbox" id="fp-status-ganha" onchange="aplicarFiltrosPipeline()"> Ganha
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px">
+              <input type="checkbox" id="fp-status-perdida" onchange="aplicarFiltrosPipeline()"> Perdida
+            </label>
+            <span style="margin-left:24px;font-size:11px;color:var(--muted);opacity:.5">Situação: Congeladas / Na lixeira <em>(em breve)</em></span>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+
+          <!-- Etapa do funil -->
+          <div>
+            <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Etapa do funil</label>
+            <select class="input" id="fp-etapa" onchange="aplicarFiltrosPipeline()">
+              <option value="">Selecione...</option>
+              <option value="reuniao">Caixa de Entrada</option>
+              <option value="orcamento">Retornar Contato</option>
+              <option value="retorno">Acompanhar</option>
+              <option value="fechamento">Elaborar Proposta</option>
+              <option value="nao_fechamento">Proposta/Negociação</option>
+            </select>
+          </div>
+
+          <!-- Origem -->
+          <div>
+            <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Origem</label>
+            <select class="input" id="fp-origem" onchange="aplicarFiltrosPipeline()">
+              <option value="">Selecione um ou mais</option>
+            </select>
+          </div>
+
+          <!-- Segmento -->
+          <div>
+            <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Segmento</label>
+            <select class="input" id="fp-segmento" onchange="aplicarFiltrosPipeline()">
+              <option value="">Selecione um ou mais</option>
+            </select>
+          </div>
+
+          <!-- Motivo de perda -->
+          <div>
+            <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Motivo de perda</label>
+            <select class="input" id="fp-motivo" onchange="aplicarFiltrosPipeline()">
+              <option value="">Selecione um ou mais</option>
+            </select>
+          </div>
+
+          <!-- Responsável -->
+          <div>
+            <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Responsável</label>
+            <select class="input" id="fp-resp" onchange="aplicarFiltrosPipeline()">
+              <option value="">Selecione um ou mais</option>
+            </select>
+          </div>
+
+          <!-- Probabilidade -->
+          <div>
+            <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Probabilidade</label>
+            <select class="input" id="fp-prob" onchange="aplicarFiltrosPipeline()">
+              <option value="">Qualquer</option>
+              <option value="25">25%+</option>
+              <option value="50">50%+</option>
+              <option value="75">75%+</option>
+              <option value="90">90%+</option>
+            </select>
+          </div>
+
+          <!-- Data de cadastro -->
+          <div>
+            <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Data de cadastro (início → fim)</label>
+            <div style="display:flex;gap:6px;align-items:center">
+              <input type="date" class="input" id="fp-data-ini" onchange="aplicarFiltrosPipeline()" style="flex:1">
+              <span style="color:var(--muted)">→</span>
+              <input type="date" class="input" id="fp-data-fim" onchange="aplicarFiltrosPipeline()" style="flex:1">
+            </div>
+          </div>
+
+          <!-- Valor da proposta -->
+          <div>
+            <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Valor da proposta (R$)</label>
+            <div style="display:flex;gap:6px;align-items:center">
+              <input type="number" class="input" id="fp-valor-min" placeholder="De" onchange="aplicarFiltrosPipeline()" style="flex:1">
+              <span style="color:var(--muted)">→</span>
+              <input type="number" class="input" id="fp-valor-max" placeholder="Até" onchange="aplicarFiltrosPipeline()" style="flex:1">
+            </div>
+          </div>
+
+          <!-- Empresa (desabilitado) -->
+          <div style="opacity:.45">
+            <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Empresa <span style="font-size:10px">(em breve)</span></label>
+            <select class="input" disabled><option>Selecione um ou mais</option></select>
+          </div>
+
+          <!-- Pessoa (desabilitado) -->
+          <div style="opacity:.45">
+            <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Pessoa <span style="font-size:10px">(em breve)</span></label>
+            <select class="input" disabled><option>Selecione um ou mais</option></select>
+          </div>
+
+          <!-- Status das atividades (desabilitado) -->
+          <div style="opacity:.45">
+            <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Status das atividades <span style="font-size:10px">(em breve)</span></label>
+            <select class="input" disabled><option>Selecione</option></select>
+          </div>
+
+          <!-- Equipes (desabilitado) -->
+          <div style="opacity:.45">
+            <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Equipes <span style="font-size:10px">(em breve)</span></label>
+            <select class="input" disabled><option>Selecione um ou mais</option></select>
+          </div>
+
+          <!-- Estado (desabilitado) -->
+          <div style="opacity:.45">
+            <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Estado <span style="font-size:10px">(em breve)</span></label>
+            <select class="input" disabled><option>Selecione um estado</option></select>
+          </div>
+
+          <!-- Cidade (desabilitado) -->
+          <div style="opacity:.45">
+            <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Cidade <span style="font-size:10px">(em breve)</span></label>
+            <select class="input" disabled><option>Selecione uma cidade</option></select>
+          </div>
+
+          <!-- Região (desabilitado) -->
+          <div style="opacity:.45">
+            <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Região <span style="font-size:10px">(em breve)</span></label>
+            <select class="input" disabled><option>Selecione um ou mais</option></select>
+          </div>
+
+          <!-- Microrregião (desabilitado) -->
+          <div style="opacity:.45">
+            <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Microrregião <span style="font-size:10px">(em breve)</span></label>
+            <select class="input" disabled><option>Selecione um ou mais</option></select>
+          </div>
+
+        </div>
       </div>
       <div class="pipeline" id="pipeline">
         <div class="pipeline-col" id="col-reuniao">
@@ -1728,7 +1886,7 @@ tr:hover td{background:var(--surface2)}
 <!-- FOOTER -->
 <div id="app-footer">
   <span>SAN CONECTA LTDA · Sinop/MT</span>
-  <span class="ver" onclick="abrirChangelog()">v3.9.2</span>
+  <span class="ver" onclick="abrirChangelog()">v3.9.4</span>
   <span>Firebase · GitHub Pages</span>
 </div>
 
@@ -1974,7 +2132,7 @@ tr:hover td{background:var(--surface2)}
     <div style="max-height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:20px">
       <div>
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-          <span class="tag tag-purple" style="font-size:12px">v3.9.2</span>
+          <span class="tag tag-purple" style="font-size:12px">v3.9.4</span>
           <span style="font-size:12px;color:var(--muted)">20/11/2026 — Versão atual</span>
         </div>
         <div style="font-size:13px;display:flex;flex-direction:column;gap:6px">
@@ -2501,6 +2659,100 @@ function renderPipeline() {
   const badge = document.getElementById('badge-pipeline');
   badge.textContent = total;
   badge.classList.toggle('hidden', total === 0);
+}
+
+/* ── Filtros Avançados Pipeline ── */
+let filtrosPipelineAtivos = false;
+let fpStatus = { aberta: true, ganha: false, perdida: false };
+
+function toggleFiltrosPipeline() {
+  const painel = document.getElementById('painel-filtros-pipeline');
+  const btn = document.getElementById('btn-filtros-pipeline');
+  filtrosPipelineAtivos = painel.style.display === 'none';
+  painel.style.display = filtrosPipelineAtivos ? 'block' : 'none';
+  btn.style.background = filtrosPipelineAtivos ? 'var(--accent)' : '';
+  btn.style.color = filtrosPipelineAtivos ? '#fff' : '';
+  if (filtrosPipelineAtivos) {
+    // popular selects dinâmicos
+    const selOrig = document.getElementById('fp-origem');
+    selOrig.innerHTML = '<option value="">Todas as origens</option>' +
+      origens.map(o => `<option value="${o.nome}">${o.emoji||'🔗'} ${o.nome}</option>`).join('');
+    const selSeg = document.getElementById('fp-segmento');
+    selSeg.innerHTML = '<option value="">Todos os segmentos</option>' +
+      segmentos.map(s => `<option value="${s.nome}">${s.nome}</option>`).join('');
+    const selMot = document.getElementById('fp-motivo');
+    selMot.innerHTML = '<option value="">Todos os motivos</option>' +
+      motivos.map(m => `<option value="${m.nome}">${m.nome}</option>`).join('');
+    // responsáveis únicos dos leads
+    const resps = [...new Set(leads.filter(l=>l.resp).map(l=>l.resp))].sort();
+    const selResp = document.getElementById('fp-resp');
+    selResp.innerHTML = '<option value="">Todos</option>' +
+      resps.map(r => `<option value="${r}">${r}</option>`).join('');
+  }
+}
+
+function limparFiltrosPipeline() {
+  document.getElementById('fp-status-aberta').checked = true;
+  document.getElementById('fp-status-ganha').checked = false;
+  document.getElementById('fp-status-perdida').checked = false;
+  ['fp-etapa','fp-origem','fp-segmento','fp-motivo','fp-resp','fp-prob'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  ['fp-data-ini','fp-data-fim','fp-valor-min','fp-valor-max'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  aplicarFiltrosPipeline();
+}
+
+function aplicarFiltrosPipeline() {
+  const statusAberta  = document.getElementById('fp-status-aberta')?.checked ?? true;
+  const statusGanha   = document.getElementById('fp-status-ganha')?.checked ?? false;
+  const statusPerdida = document.getElementById('fp-status-perdida')?.checked ?? false;
+  const etapa    = document.getElementById('fp-etapa')?.value || '';
+  const origem   = document.getElementById('fp-origem')?.value || '';
+  const segmento = document.getElementById('fp-segmento')?.value || '';
+  const motivo   = document.getElementById('fp-motivo')?.value || '';
+  const resp     = document.getElementById('fp-resp')?.value || '';
+  const prob     = parseInt(document.getElementById('fp-prob')?.value || '0');
+  const dataIni  = document.getElementById('fp-data-ini')?.value || '';
+  const dataFim  = document.getElementById('fp-data-fim')?.value || '';
+  const valorMin = parseFloat(document.getElementById('fp-valor-min')?.value || '0') || 0;
+  const valorMax = parseFloat(document.getElementById('fp-valor-max')?.value || '0') || 0;
+
+  // Para cada coluna, mostrar/ocultar cards
+  document.querySelectorAll('.deal-card').forEach(card => {
+    const id = card.dataset.id;
+    const l = leads.find(x => x.id === id);
+    if (!l) { card.style.display = ''; return; }
+
+    // Status
+    const isGanha   = l.etapa === 'fechamento' && l.fechado;
+    const isPerdida = l.etapa === 'nao_fechamento' && l.fechado;
+    const isAberta  = !isGanha && !isPerdida;
+    const statusOk = (statusAberta && isAberta) || (statusGanha && isGanha) || (statusPerdida && isPerdida);
+
+    const etapaOk    = !etapa    || l.etapa === etapa;
+    const origemOk   = !origem   || l.origem === origem;
+    const segmentoOk = !segmento || l.segmento === segmento;
+    const motivoOk   = !motivo   || l.motivoPerda === motivo;
+    const respOk     = !resp     || l.resp === resp;
+    const probOk     = !prob     || (parseInt(l.prob||0) >= prob);
+    const dataOk     = (!dataIni || (l.data && l.data >= dataIni)) &&
+                       (!dataFim || (l.data && l.data <= dataFim));
+    const lValor     = parseFloat((l.valor||'0').toString().replace(/\./g,'').replace(',','.')) || 0;
+    const valorOk    = (!valorMin || lValor >= valorMin) && (!valorMax || lValor <= valorMax);
+
+    card.style.display = (statusOk && etapaOk && origemOk && segmentoOk && motivoOk && respOk && probOk && dataOk && valorOk) ? '' : 'none';
+  });
+
+  // Atualizar contadores de cada coluna
+  Object.keys(ETAPAS).forEach(etapaKey => {
+    const col = document.getElementById('body-' + etapaKey);
+    const cnt = document.getElementById('cnt-' + etapaKey);
+    if (!col || !cnt) return;
+    const visiveis = [...col.querySelectorAll('.deal-card')].filter(c => c.style.display !== 'none').length;
+    cnt.textContent = visiveis;
+  });
 }
 
 /* ── Seleção múltipla ── */
@@ -5709,6 +5961,9 @@ async function excluirSegmento(id) {
   logAudit('ajuste','Segmento excluído: '+(seg?.nome||'')).catch(()=>{});
   carregarSegmentos();
 }
+window.toggleFiltrosPipeline = toggleFiltrosPipeline;
+window.limparFiltrosPipeline = limparFiltrosPipeline;
+window.aplicarFiltrosPipeline = aplicarFiltrosPipeline;
 window.abrirAjuste = abrirAjuste;
 window.voltarAjustes = voltarAjustes;
 window.salvarSegmento = salvarSegmento;
@@ -5867,7 +6122,7 @@ window.excluirMotivo = excluirMotivo;
 // ── PWA: Service Worker ──
 if ('serviceWorker' in navigator) {
   const swCode = `
-const CACHE = 'san-crm-v3.9.2';
+const CACHE = 'san-crm-v3.9.4';
 const URLS  = ['/flowcrm-sanconecta/'];
 self.addEventListener('install',  e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(URLS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))); self.clients.claim(); });
