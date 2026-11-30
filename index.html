@@ -92,6 +92,12 @@ a{text-decoration:none;color:inherit}
 .justify-between{justify-content:space-between}.justify-center{justify-content:center}
 .gap-4{gap:4px}.gap-6{gap:6px}.gap-8{gap:8px}.gap-12{gap:12px}.gap-16{gap:16px}
 .w-full{width:100%}.hidden{display:none!important}
+.ajustes-link{padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px;transition:background .15s}
+.ajustes-link:hover{background:var(--surface2)}
+.ajustes-link.muted-item{opacity:.55;cursor:default}
+.ajustes-link.muted-item:hover{background:none}
+.seg-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:8px;background:var(--surface2);font-size:14px}
+.seg-row-actions{display:flex;gap:6px}
 .text-muted{color:var(--muted)}.text-sm{font-size:12px}.text-xs{font-size:11px}
 .font-semibold{font-weight:600}.font-bold{font-weight:700}
 .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -685,6 +691,9 @@ tr:hover td{background:var(--surface2)}
     </div>
     <div class="nav-item hidden" id="nav-auditoria" data-page="auditoria" onclick="showPage('auditoria',this)">
       <span class="nav-icon">📋</span><span>Auditoria</span>
+    </div>
+    <div class="nav-item hidden" id="nav-ajustes" data-page="ajustes" onclick="showPage('ajustes',this)">
+      <span class="nav-icon">⚙️</span><span>Ajustes</span>
     </div>
     <div class="nav-item" id="nav-pwa-install" onclick="instalarPWA()" style="display:none">
       <span class="nav-icon">📲</span><span>Instalar App</span>
@@ -1306,6 +1315,82 @@ tr:hover td{background:var(--surface2)}
       </div>
     </div>
 
+    <!-- AJUSTES E CONFIGURAÇÕES -->
+    <div class="page" id="page-ajustes">
+      <div class="page-header">
+        <div><div class="page-title">⚙️ Ajustes e Configurações</div><div class="page-sub">Gerencie as configurações da conta</div></div>
+      </div>
+
+      <!-- Painel de subpáginas -->
+      <div id="ajustes-menu" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px">
+
+        <!-- Grupo: Dados de contatos -->
+        <div class="card" style="padding:16px">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px">1 · Dados de contatos</div>
+          <div class="ajustes-link" onclick="abrirAjuste('segmentos')">🏷️ Segmentos de negócio</div>
+          <div class="ajustes-link muted-item">📍 Regiões e microrregiões <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+          <div class="ajustes-link muted-item">🔖 Tags <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+          <div class="ajustes-link muted-item">➕ Campos customizados <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+        </div>
+
+        <!-- Grupo: Conta -->
+        <div class="card" style="padding:16px">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px">2 · Conta</div>
+          <div class="ajustes-link muted-item">🏠 Dados da empresa <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+          <div class="ajustes-link muted-item">👤 Usuários <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+          <div class="ajustes-link muted-item">👥 Equipes <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+        </div>
+
+        <!-- Grupo: Oportunidades -->
+        <div class="card" style="padding:16px">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px">3 · Oportunidades</div>
+          <div class="ajustes-link muted-item">🔽 Funis e etapas <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+          <div class="ajustes-link muted-item">🌐 Origens de leads <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+          <div class="ajustes-link muted-item">❌ Motivos de perda <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+        </div>
+
+        <!-- Grupo: Atividades -->
+        <div class="card" style="padding:16px">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px">4 · Atividades</div>
+          <div class="ajustes-link muted-item">📌 Tipos de atividades <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+          <div class="ajustes-link muted-item">📄 Templates de proposta <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+        </div>
+
+        <!-- Grupo: Marketing -->
+        <div class="card" style="padding:16px">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px">5 · Marketing</div>
+          <div class="ajustes-link muted-item">📱 Botão WhatsApp <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+          <div class="ajustes-link muted-item">🌐 Landing pages <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+        </div>
+
+        <!-- Grupo: Ferramentas -->
+        <div class="card" style="padding:16px">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px">6 · Ferramentas</div>
+          <div class="ajustes-link muted-item">⚡ Ações automáticas <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+          <div class="ajustes-link muted-item">🔗 Integrações <span style="font-size:10px;color:var(--muted)">(em breve)</span></div>
+        </div>
+
+      </div>
+
+      <!-- Subpágina: Segmentos de negócio -->
+      <div id="ajuste-segmentos" style="display:none">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <button class="btn btn-ghost" onclick="voltarAjustes()">← Voltar</button>
+          <div>
+            <div class="page-title" style="font-size:18px">🏷️ Segmentos de negócio</div>
+            <div style="font-size:13px;color:var(--muted)">Categorias de empresa usadas nos cadastros</div>
+          </div>
+        </div>
+        <div class="card" style="padding:20px">
+          <div style="display:flex;gap:8px;margin-bottom:16px">
+            <input class="input" id="seg-novo-nome" placeholder="Nome do segmento (ex: Saúde, Educação...)" style="flex:1">
+            <button class="btn btn-primary" onclick="salvarSegmento()">+ Adicionar</button>
+          </div>
+          <div id="lista-segmentos" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- BUSCA AVANÇADA -->
     <div class="page" id="page-busca">
       <div class="page-header">
@@ -1783,6 +1868,7 @@ tr:hover td{background:var(--surface2)}
         <div class="perm-row"><div class="perm-label">💰 Financeiro</div><label class="toggle"><input type="checkbox" id="eu-p-financeiro"><div class="toggle-slider"></div></label></div>
         <div class="perm-row"><div class="perm-label">💹 Fin. Executivo</div><label class="toggle"><input type="checkbox" id="eu-p-finexec"><div class="toggle-slider"></div></label></div>
         <div class="perm-row"><div class="perm-label">📊 Painel Executivo</div><label class="toggle"><input type="checkbox" id="eu-p-exec"><div class="toggle-slider"></div></label></div>
+        <div class="perm-row"><div class="perm-label">⚙️ Ajustes</div><label class="toggle"><input type="checkbox" id="eu-p-ajustes"><div class="toggle-slider"></div></label></div>
       </div>
     </div>
     <div class="login-error" id="eu-error"></div>
@@ -2238,6 +2324,7 @@ onAuthStateChanged(auth, async user => {
   document.getElementById('nav-admin-label').style.display = adm ? '' : 'none';
   document.getElementById('nav-usuarios').classList.toggle('hidden', !adm);
   document.getElementById('nav-auditoria').classList.toggle('hidden', !adm);
+  document.getElementById('nav-ajustes').classList.toggle('hidden', !adm);
 
   // Permissões de páginas por usuário (admin master: acesso total)
   if (!adm && currentUser.paginas) {
@@ -2246,7 +2333,8 @@ onAuthStateChanged(auth, async user => {
       dashboard: null, pipeline: null, agenda: null, clientes: null,
       alertas: null, busca: null, parceiros: null,
       ordens: 'nav-os', contratos: 'nav-contratos',
-      financeiro: 'nav-financeiro', finexec: 'nav-finexec', exec: 'nav-exec'
+      financeiro: 'nav-financeiro', finexec: 'nav-finexec', exec: 'nav-exec',
+      ajustes: 'nav-ajustes'
     };
     Object.entries(PAGINAS_NAV).forEach(([page, navId]) => {
       const el = navId
@@ -2989,7 +3077,7 @@ async function excluirUsuario(id, nome) {
 }
 window.excluirUsuario = excluirUsuario;
 
-const EU_PAGINAS = ['dashboard','pipeline','agenda','clientes','alertas','busca','parceiros','ordens','contratos','financeiro','finexec','exec'];
+const EU_PAGINAS = ['dashboard','pipeline','agenda','clientes','alertas','busca','parceiros','ordens','contratos','financeiro','finexec','exec','ajustes'];
 let editUsuarioId = null;
 function abrirEditarUsuario(id) {
   const u = usuarios.find(x => x.id === id);
@@ -5532,6 +5620,77 @@ self.addEventListener('fetch',    e => {
   const swURL = URL.createObjectURL(blob);
   navigator.serviceWorker.register(swURL, { scope: '/flowcrm-sanconecta/' }).catch(() => {});
 }
+
+/* ══════════════════════════════════════════
+   AJUSTES E CONFIGURAÇÕES
+══════════════════════════════════════════ */
+let segmentos = [];
+
+function abrirAjuste(sub) {
+  document.getElementById('ajustes-menu').style.display = 'none';
+  document.querySelectorAll('[id^="ajuste-"]').forEach(el => el.style.display = 'none');
+  const el = document.getElementById('ajuste-' + sub);
+  if (el) { el.style.display = 'block'; }
+  if (sub === 'segmentos') carregarSegmentos();
+}
+
+function voltarAjustes() {
+  document.querySelectorAll('[id^="ajuste-"]').forEach(el => el.style.display = 'none');
+  document.getElementById('ajustes-menu').style.display = 'grid';
+}
+
+async function carregarSegmentos() {
+  const snap = await getDocs(collection(db, 'config_segmentos'));
+  segmentos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  segmentos.sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+  renderSegmentos();
+}
+
+function renderSegmentos() {
+  const lista = document.getElementById('lista-segmentos');
+  if (!lista) return;
+  if (!segmentos.length) { lista.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px">Nenhum segmento cadastrado</div>'; return; }
+  lista.innerHTML = segmentos.map(s => `
+    <div class="seg-row">
+      <span>${s.nome}</span>
+      <div class="seg-row-actions">
+        <button class="btn btn-ghost" style="padding:4px 10px;font-size:12px" onclick="editarSegmento('${s.id}','${s.nome.replace(/'/g,"\\'")}')">✏️</button>
+        <button class="btn btn-ghost" style="padding:4px 10px;font-size:12px;color:var(--red)" onclick="excluirSegmento('${s.id}')">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+async function salvarSegmento() {
+  const inp = document.getElementById('seg-novo-nome');
+  const nome = inp.value.trim();
+  if (!nome) return;
+  await addDoc(collection(db, 'config_segmentos'), { nome, criadoEm: new Date().toISOString() });
+  inp.value = '';
+  logAudit('ajuste', 'Segmento criado: ' + nome).catch(() => {});
+  carregarSegmentos();
+}
+
+async function editarSegmento(id, nomeAtual) {
+  const novo = prompt('Renomear segmento:', nomeAtual);
+  if (!novo || novo.trim() === nomeAtual) return;
+  await updateDoc(doc(db, 'config_segmentos', id), { nome: novo.trim() });
+  logAudit('ajuste', 'Segmento renomeado: ' + nomeAtual + ' → ' + novo.trim()).catch(() => {});
+  carregarSegmentos();
+}
+
+async function excluirSegmento(id) {
+  const seg = segmentos.find(s => s.id === id);
+  if (!confirm('Excluir segmento "' + (seg?.nome || '') + '"?')) return;
+  await deleteDoc(doc(db, 'config_segmentos', id));
+  logAudit('ajuste', 'Segmento excluído: ' + (seg?.nome || '')).catch(() => {});
+  carregarSegmentos();
+}
+
+window.abrirAjuste = abrirAjuste;
+window.voltarAjustes = voltarAjustes;
+window.salvarSegmento = salvarSegmento;
+window.editarSegmento = editarSegmento;
+window.excluirSegmento = excluirSegmento;
 
 // ── PWA: prompt instalar ──
 let _pwaPrompt = null;
