@@ -1668,6 +1668,7 @@ tr:hover td{background:var(--surface2)}
       </div>
       <div class="form-group"><label>Data do Próximo Contato</label><input class="input" id="f-data" type="date"></div>
       <div class="form-group"><label>Hora</label><input class="input" id="f-hora" type="time"></div>
+      <div class="form-group"><label>Segmento</label><input class="input" id="f-segmento" placeholder="Ex: Saúde, Educação, Varejo..."></div>
       <div class="form-group span-2"><label>Próxima Ação</label><input class="input" id="f-proxima-acao" placeholder="Ex: Enviar proposta, Agendar reunião técnica..."></div>
       <div class="form-group span-2"><label>Motivo de Perda <span style="color:var(--muted);font-weight:400;font-size:11px">(preencher se Não Fechamento)</span></label>
         <select class="input" id="f-motivo-perda">
@@ -2542,6 +2543,7 @@ function abrirModalLead(id) {
     document.getElementById('f-origem').value  = l.origem  || '';
     document.getElementById('f-recorrente').value = l.recorrente || 'pontual';
     document.getElementById('f-prob').value    = l.prob    || '';
+    document.getElementById('f-segmento').value     = l.segmento    || '';
     document.getElementById('f-proxima-acao').value = l.proximaAcao || '';
     document.getElementById('f-motivo-perda').value = l.motivoPerda || '';
     document.getElementById('f-data').value    = l.data    || '';
@@ -2552,7 +2554,7 @@ function abrirModalLead(id) {
     preencherSelectTipo(); document.getElementById('f-tipo').value = l.tipo || 'consultoria';
     carregarAnexos(id);
   } else {
-    ['f-nome','f-empresa','f-tel','f-email','f-cnpj','f-valor','f-valor-proposta','f-proxima-acao','f-data','f-hora','f-obs','f-resp'].forEach(x => { document.getElementById(x).value = ''; });
+    ['f-nome','f-empresa','f-tel','f-email','f-cnpj','f-valor','f-valor-proposta','f-proxima-acao','f-data','f-hora','f-segmento','f-obs','f-resp'].forEach(x => { document.getElementById(x).value = ''; });
     document.getElementById('f-etapa').value = 'reuniao';
     document.getElementById('f-prio').value  = 'normal';
     document.getElementById('f-tipo').value  = 'consultoria';
@@ -2587,6 +2589,7 @@ async function salvarLead() {
     motivoPerda:   document.getElementById('f-motivo-perda').value,
     data:          document.getElementById('f-data').value,
     hora:          document.getElementById('f-hora').value,
+    segmento:      document.getElementById('f-segmento').value.trim(),
     obs:           document.getElementById('f-obs').value.trim(),
     prio:          document.getElementById('f-prio').value,
     resp:          document.getElementById('f-resp').value.trim(),
@@ -2636,6 +2639,7 @@ function abrirDetalhe(id) {
       ${l.prob          ? '<div><span style="color:var(--muted)">Probabilidade</span><br><strong>' + l.prob + '% de fechamento</strong></div>' : ''}
       ${l.data          ? '<div><span style="color:var(--muted)">Próx. Contato</span><br><strong>' + fmtData(l.data) + (l.hora ? ' às ' + l.hora : '') + '</strong></div>' : ''}
     </div>
+    ${l.segmento      ? '<div style="margin-top:8px;font-size:12px;color:var(--muted)">🏷️ <strong style="color:var(--text)">' + l.segmento + '</strong></div>' : ''}
     ${l.proximaAcao   ? '<div style="margin-top:12px;font-size:13px;padding:10px;background:rgba(108,99,255,0.1);border-radius:8px;border-left:3px solid var(--accent)"><span style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px">Próxima Ação</span><br><strong>' + l.proximaAcao + '</strong></div>' : ''}
     ${l.motivoPerda   ? '<div style="margin-top:8px;font-size:13px;padding:10px;background:rgba(239,68,68,0.1);border-radius:8px;border-left:3px solid var(--red)"><span style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px">Motivo de Perda</span><br><strong>' + {preco:'💸 Preço',concorrente:'🏁 Concorrente',sem_budget:'🚫 Sem budget',nao_prioridade:'⏸️ Não prioridade',solucao_interna:'🔧 Solução interna',contato_perdido:'📵 Contato perdido',projeto_cancelado:'❌ Projeto cancelado',outro:'📌 Outro'}[l.motivoPerda] + '</strong></div>' : ''}
     ${l.obs           ? '<div style="margin-top:8px;font-size:13px"><span style="color:var(--muted)">Observações</span><br>' + l.obs + '</div>' : ''}`;
