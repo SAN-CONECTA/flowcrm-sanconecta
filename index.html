@@ -5598,6 +5598,72 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
+/* ══════════════════════════════════════════
+   AJUSTES E CONFIGURAÇÕES
+══════════════════════════════════════════ */
+let segmentos = [];
+
+function abrirAjuste(sub) {
+  document.getElementById('ajustes-menu').style.display = 'none';
+  document.querySelectorAll('[id^="ajuste-"]').forEach(el => el.style.display = 'none');
+  const el = document.getElementById('ajuste-' + sub);
+  if (el) el.style.display = 'block';
+  if (sub === 'segmentos') carregarSegmentos();
+}
+function voltarAjustes() {
+  document.querySelectorAll('[id^="ajuste-"]').forEach(el => el.style.display = 'none');
+  document.getElementById('ajustes-menu').style.display = 'grid';
+}
+async function carregarSegmentos() {
+  const snap = await getDocs(collection(db, 'config_segmentos'));
+  segmentos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  segmentos.sort((a, b) => (a.nome||'').localeCompare(b.nome||'','pt-BR'));
+  renderSegmentos();
+}
+function renderSegmentos() {
+  const lista = document.getElementById('lista-segmentos');
+  if (!lista) return;
+  if (!segmentos.length) { lista.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px">Nenhum segmento cadastrado</div>'; return; }
+  lista.innerHTML = segmentos.map(s => `
+    <div class="seg-row">
+      <span>${s.nome}</span>
+      <div class="seg-row-actions">
+        <button class="btn btn-ghost" style="padding:4px 10px;font-size:12px" onclick="editarSegmento('${s.id}','${s.nome.replace(/'/g,"\\'")}')">✏️</button>
+        <button class="btn btn-ghost" style="padding:4px 10px;font-size:12px;color:var(--red)" onclick="excluirSegmento('${s.id}')">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+async function salvarSegmento() {
+  const inp = document.getElementById('seg-novo-nome');
+  const nome = inp.value.trim();
+  if (!nome) return;
+  try {
+    await addDoc(collection(db, 'config_segmentos'), { nome, criadoEm: new Date().toISOString() });
+    inp.value = '';
+    logAudit('ajuste','Segmento criado: '+nome).catch(()=>{});
+    await carregarSegmentos();
+  } catch(e) { alert('Erro ao salvar: '+e.message); }
+}
+async function editarSegmento(id, nomeAtual) {
+  const novo = prompt('Renomear segmento:', nomeAtual);
+  if (!novo || novo.trim()===nomeAtual) return;
+  await updateDoc(doc(db,'config_segmentos',id), { nome: novo.trim() });
+  logAudit('ajuste','Segmento renomeado: '+nomeAtual+' → '+novo.trim()).catch(()=>{});
+  carregarSegmentos();
+}
+async function excluirSegmento(id) {
+  const seg = segmentos.find(s=>s.id===id);
+  if (!confirm('Excluir segmento "'+( seg?.nome||'')+'"?')) return;
+  await deleteDoc(doc(db,'config_segmentos',id));
+  logAudit('ajuste','Segmento excluído: '+(seg?.nome||'')).catch(()=>{});
+  carregarSegmentos();
+}
+window.abrirAjuste = abrirAjuste;
+window.voltarAjustes = voltarAjustes;
+window.salvarSegmento = salvarSegmento;
+window.editarSegmento = editarSegmento;
+window.excluirSegmento = excluirSegmento;
+
 </script>
 <!-- PWA: botão instalar app (oculto - substituído pelo menu) -->
 <div id="pwa-banner" style="display:none" onclick="instalarPWA()">
@@ -5620,81 +5686,6 @@ self.addEventListener('fetch',    e => {
   const swURL = URL.createObjectURL(blob);
   navigator.serviceWorker.register(swURL, { scope: '/flowcrm-sanconecta/' }).catch(() => {});
 }
-
-/* ══════════════════════════════════════════
-   AJUSTES E CONFIGURAÇÕES
-══════════════════════════════════════════ */
-let segmentos = [];
-
-function abrirAjuste(sub) {
-  document.getElementById('ajustes-menu').style.display = 'none';
-  document.querySelectorAll('[id^="ajuste-"]').forEach(el => el.style.display = 'none');
-  const el = document.getElementById('ajuste-' + sub);
-  if (el) { el.style.display = 'block'; }
-  if (sub === 'segmentos') carregarSegmentos();
-}
-
-function voltarAjustes() {
-  document.querySelectorAll('[id^="ajuste-"]').forEach(el => el.style.display = 'none');
-  document.getElementById('ajustes-menu').style.display = 'grid';
-}
-
-async function carregarSegmentos() {
-  const snap = await getDocs(collection(db, 'config_segmentos'));
-  segmentos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-  segmentos.sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
-  renderSegmentos();
-}
-
-function renderSegmentos() {
-  const lista = document.getElementById('lista-segmentos');
-  if (!lista) return;
-  if (!segmentos.length) { lista.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px">Nenhum segmento cadastrado</div>'; return; }
-  lista.innerHTML = segmentos.map(s => `
-    <div class="seg-row">
-      <span>${s.nome}</span>
-      <div class="seg-row-actions">
-        <button class="btn btn-ghost" style="padding:4px 10px;font-size:12px" onclick="editarSegmento('${s.id}','${s.nome.replace(/'/g,"\\'")}')">✏️</button>
-        <button class="btn btn-ghost" style="padding:4px 10px;font-size:12px;color:var(--red)" onclick="excluirSegmento('${s.id}')">🗑️</button>
-      </div>
-    </div>`).join('');
-}
-
-async function salvarSegmento() {
-  const inp = document.getElementById('seg-novo-nome');
-  const nome = inp.value.trim();
-  if (!nome) return;
-  try {
-    await addDoc(collection(db, 'config_segmentos'), { nome, criadoEm: new Date().toISOString() });
-    inp.value = '';
-    logAudit('ajuste', 'Segmento criado: ' + nome).catch(() => {});
-    await carregarSegmentos();
-  } catch(e) {
-    alert('Erro ao salvar: ' + e.message);
-  }
-}
-
-async function editarSegmento(id, nomeAtual) {
-  const novo = prompt('Renomear segmento:', nomeAtual);
-  if (!novo || novo.trim() === nomeAtual) return;
-  await updateDoc(doc(db, 'config_segmentos', id), { nome: novo.trim() });
-  logAudit('ajuste', 'Segmento renomeado: ' + nomeAtual + ' → ' + novo.trim()).catch(() => {});
-  carregarSegmentos();
-}
-
-async function excluirSegmento(id) {
-  const seg = segmentos.find(s => s.id === id);
-  if (!confirm('Excluir segmento "' + (seg?.nome || '') + '"?')) return;
-  await deleteDoc(doc(db, 'config_segmentos', id));
-  logAudit('ajuste', 'Segmento excluído: ' + (seg?.nome || '')).catch(() => {});
-  carregarSegmentos();
-}
-
-window.abrirAjuste = abrirAjuste;
-window.voltarAjustes = voltarAjustes;
-window.salvarSegmento = salvarSegmento;
-window.editarSegmento = editarSegmento;
-window.excluirSegmento = excluirSegmento;
 
 // ── PWA: prompt instalar ──
 let _pwaPrompt = null;
