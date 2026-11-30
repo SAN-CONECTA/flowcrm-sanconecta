@@ -724,23 +724,23 @@ tr:hover td{background:var(--surface2)}
       </div>
       <div class="pipeline" id="pipeline">
         <div class="pipeline-col" id="col-reuniao">
-          <div class="col-header"><div class="col-title"><div class="col-dot" style="background:#6c63ff"></div>Reunião Inicial</div><span class="col-count" id="cnt-reuniao">0</span></div>
+          <div class="col-header"><div class="col-title"><div class="col-dot" style="background:#6c63ff"></div>Caixa de Entrada</div><span class="col-count" id="cnt-reuniao">0</span></div>
           <div class="col-body" id="body-reuniao" ondragover="onDragOver(event)" ondrop="onDrop(event,'reuniao')" ondragleave="onDragLeave(event)"></div>
         </div>
         <div class="pipeline-col" id="col-orcamento">
-          <div class="col-header"><div class="col-title"><div class="col-dot" style="background:#3b82f6"></div>Orçamento</div><span class="col-count" id="cnt-orcamento">0</span></div>
+          <div class="col-header"><div class="col-title"><div class="col-dot" style="background:#3b82f6"></div>Retornar Contato</div><span class="col-count" id="cnt-orcamento">0</span></div>
           <div class="col-body" id="body-orcamento" ondragover="onDragOver(event)" ondrop="onDrop(event,'orcamento')" ondragleave="onDragLeave(event)"></div>
         </div>
         <div class="pipeline-col" id="col-retorno">
-          <div class="col-header"><div class="col-title"><div class="col-dot" style="background:#f97316"></div>Retorno Pendente</div><span class="col-count" id="cnt-retorno">0</span></div>
+          <div class="col-header"><div class="col-title"><div class="col-dot" style="background:#f97316"></div>Acompanhar</div><span class="col-count" id="cnt-retorno">0</span></div>
           <div class="col-body" id="body-retorno" ondragover="onDragOver(event)" ondrop="onDrop(event,'retorno')" ondragleave="onDragLeave(event)"></div>
         </div>
         <div class="pipeline-col" id="col-fechamento">
-          <div class="col-header"><div class="col-title"><div class="col-dot" style="background:#22c55e"></div>Fechamento</div><span class="col-count" id="cnt-fechamento">0</span></div>
+          <div class="col-header"><div class="col-title"><div class="col-dot" style="background:#22c55e"></div>Elaborar Proposta</div><span class="col-count" id="cnt-fechamento">0</span></div>
           <div class="col-body" id="body-fechamento" ondragover="onDragOver(event)" ondrop="onDrop(event,'fechamento')" ondragleave="onDragLeave(event)"></div>
         </div>
         <div class="pipeline-col" id="col-nao_fechamento">
-          <div class="col-header"><div class="col-title"><div class="col-dot" style="background:#ef4444"></div>Não Fechamento</div><span class="col-count" id="cnt-nao_fechamento">0</span></div>
+          <div class="col-header"><div class="col-title"><div class="col-dot" style="background:#ef4444"></div>Proposta/Negociação</div><span class="col-count" id="cnt-nao_fechamento">0</span></div>
           <div class="col-body" id="body-nao_fechamento" ondragover="onDragOver(event)" ondrop="onDrop(event,'nao_fechamento')" ondragleave="onDragLeave(event)"></div>
         </div>
       </div>
@@ -1348,11 +1348,11 @@ tr:hover td{background:var(--surface2)}
             <label>Etapa</label>
             <select class="input" id="b-etapa" onchange="executarBusca()">
               <option value="">Todas</option>
-              <option value="reuniao">Reunião Inicial</option>
-              <option value="orcamento">Orçamento</option>
-              <option value="retorno">Retorno Pendente</option>
-              <option value="fechamento">Fechamento</option>
-              <option value="nao_fechamento">Não Fechamento</option>
+              <option value="reuniao">Caixa de Entrada</option>
+              <option value="orcamento">Retornar Contato</option>
+              <option value="retorno">Acompanhar</option>
+              <option value="fechamento">Elaborar Proposta</option>
+              <option value="nao_fechamento">Proposta/Negociação</option>
             </select>
           </div>
           <div class="form-group">
@@ -1638,11 +1638,11 @@ tr:hover td{background:var(--surface2)}
       </div>
       <div class="form-group"><label>Etapa</label>
         <select class="input" id="f-etapa">
-          <option value="reuniao">📋 Reunião Inicial</option>
-          <option value="orcamento">💼 Orçamento</option>
-          <option value="retorno">⏳ Retorno Pendente</option>
-          <option value="fechamento">✅ Fechamento</option>
-          <option value="nao_fechamento">❌ Não Fechamento</option>
+          <option value="reuniao">📋 Caixa de Entrada</option>
+          <option value="orcamento">📞 Retornar Contato</option>
+          <option value="retorno">👀 Acompanhar</option>
+          <option value="fechamento">📄 Elaborar Proposta</option>
+          <option value="nao_fechamento">🤝 Proposta/Negociação</option>
         </select>
       </div>
       <div class="form-group"><label>Valor Estimado (R$)</label><input class="input" id="f-valor" placeholder="0,00" inputmode="numeric" oninput="mascaraValor(this)"></div>
@@ -2026,11 +2026,11 @@ const db   = getFirestore(app);
 const CODIGO_ACESSO  = 'SAN2026';
 const ADMIN_EMAIL    = 'santecnologia001@gmail.com';
 const ETAPAS = {
-  reuniao:       { label: 'Reunião Inicial',   color: '#6c63ff' },
-  orcamento:     { label: 'Orçamento',         color: '#3b82f6' },
-  retorno:       { label: 'Retorno Pendente',  color: '#f97316' },
-  fechamento:    { label: 'Fechamento',        color: '#22c55e' },
-  nao_fechamento:{ label: 'Não Fechamento',    color: '#ef4444' }
+  reuniao:       { label: 'Caixa de Entrada',  color: '#6c63ff' },
+  orcamento:     { label: 'Retornar Contato',  color: '#3b82f6' },
+  retorno:       { label: 'Acompanhar',        color: '#f97316' },
+  fechamento:    { label: 'Elaborar Proposta', color: '#22c55e' },
+  nao_fechamento:{ label: 'Proposta/Negociação', color: '#ef4444' }
 };
 const TIPO_LABEL = { consultoria:'A — Consultoria', trust:'B — TRUST', infra:'C — Infraestrutura', outros:'D — Outros', nexxo:'E — Nexxo-AI' };
 const TIPO_TAG   = { consultoria:'tag-consultoria', trust:'tag-trust', infra:'tag-infra', outros:'tag-outros', nexxo:'tag-nexxo' };
@@ -4252,11 +4252,11 @@ function renderExec() {
 
   // ─── Funil de conversão ───────────────────
   const ETAPAS_FUNIL = [
-    { key:'reuniao',        label:'Reunião Inicial' },
-    { key:'orcamento',      label:'Orçamento' },
-    { key:'retorno',        label:'Retorno Pendente' },
-    { key:'fechamento',     label:'Fechamento' },
-    { key:'nao_fechamento', label:'Não Fechamento' },
+    { key:'reuniao',        label:'Caixa de Entrada' },
+    { key:'orcamento',      label:'Retornar Contato' },
+    { key:'retorno',        label:'Acompanhar' },
+    { key:'fechamento',     label:'Elaborar Proposta' },
+    { key:'nao_fechamento', label:'Proposta/Negociação' },
   ];
   const totalFunil = leads.length || 1;
   const funilEl = document.getElementById('exec-funil');
@@ -4630,7 +4630,7 @@ function processarPlanilha(buffer, filename) {
     const badge = d._dup
       ? '<span class="import-badge-dup">DUPLICATA</span>'
       : '<span class="import-badge-ok">NOVO</span>';
-    const etLab = { reuniao:'Reunião',orcamento:'Orçamento',retorno:'Retorno',fechamento:'Fechamento',nao_fechamento:'Não Fech.' }[d.etapa] || d.etapa;
+    const etLab = { reuniao:'Caixa',orcamento:'Ret.Contato',retorno:'Acompanhar',fechamento:'Elab.Proposta',nao_fechamento:'Prop./Neg.' }[d.etapa] || d.etapa;
     return `<tr>
       <td style="color:var(--muted)">${i+1}</td>
       <td>${badge}</td>
